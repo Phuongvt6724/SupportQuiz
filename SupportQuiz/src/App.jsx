@@ -5,6 +5,7 @@ const SAMPLE = ``
 const API_URL = 'https://6b096ec76a4ecd58b0075efe.mockapi.io/dataQuiz'
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 const ADMIN_SESSION_KEY = 'supportquiz-admin-session'
+const THEME_STORAGE_KEY = 'supportquiz-theme'
 const SUBJECTS = [
   { id: '1', name: 'Lịch sử' },
   { id: '2', name: 'Địa lí' },
@@ -64,6 +65,9 @@ export default function App() {
   )
   const [adminPassword, setAdminPassword] = useState('')
   const [adminError, setAdminError] = useState('')
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light',
+  )
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -75,6 +79,10 @@ export default function App() {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [view, setView] = useState('exams')
+
+  useEffect(() => {
+    localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers])
   const lessonsForSubject = quizSubject === '1'
@@ -539,7 +547,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <header className="topbar">
         <button className="brand" onClick={() => setView('exams')} aria-label="Trang chủ">
           <span className="brand-mark">Q</span>
@@ -552,9 +560,22 @@ useEffect(() => {
           <button className={view === 'exams' ? 'active' : ''} onClick={() => setView('exams')}>Bài thi</button>
           <button className={view === 'take' ? 'active' : ''} onClick={() => setView('take')}>Làm bài</button>
         </nav>
-        <div className="progress-pill">
-          <span className="status-dot" />
-          {submitted ? 'Đã nộp bài' : 'Chưa nộp bài'}
+        <div className="topbar-actions">
+          <button
+            className="theme-toggle"
+            type="button"
+            onClick={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
+            aria-label={theme === 'light' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'light' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'}
+          >
+            <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+            {theme === 'light' ? 'Tối' : 'Sáng'}
+          </button>
+          <div className="progress-pill">
+            <span className="status-dot" />
+            {submitted ? 'Đã nộp bài' : 'Chưa nộp bài'}
+          </div>
         </div>
       </header>
 
