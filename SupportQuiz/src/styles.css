@@ -91,6 +91,8 @@ button { cursor: pointer; }
 .exam-classification span, .exam-classification strong { padding: 5px 9px; border-radius: 7px; background: #f0f2ff; color: #5260d8; font-size: 11px; }
 .exam-classification strong { background: #f2f4f7; color: #687183; }
 .exam-card h2 { min-height: 48px; margin: 0 0 22px; overflow-wrap: anywhere; font-family: Manrope; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.exam-result { margin: -10px 0 16px; color: #2d825d; font-size: 12px; font-weight: 700; }
+.exam-result span { margin-right: 4px; }
 .exam-actions { display: flex; align-items: center; gap: 8px; }
 .exam-actions .primary-btn { height: 40px; padding: 0 14px; font-size: 12px; }
 .exam-secondary-btn, .exam-delete-btn { height: 40px; border: 1px solid #e8ebf1; border-radius: 10px; padding: 0 12px; background: white; color: #596271; font-size: 12px; font-weight: 700; }
@@ -166,6 +168,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [contenteditabl
 .app-shell[data-theme="dark"] .exam-icon { background: #30395c; color: #c9ceff; }
 .app-shell[data-theme="dark"] .exam-classification span { background: #30395c; color: #d2d6ff; }
 .app-shell[data-theme="dark"] .exam-classification strong { background: #2a3342; color: #bac4d5; }
+.app-shell[data-theme="dark"] .exam-result { color: #86d6ad; }
 .app-shell[data-theme="dark"] .exam-secondary-btn,
 .app-shell[data-theme="dark"] .exam-delete-btn { border-color: #394356; background: #242c3b; color: #cbd4e2; }
 .app-shell[data-theme="dark"] .exam-delete-btn { color: #f3a5a5; }

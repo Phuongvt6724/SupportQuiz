@@ -5,6 +5,7 @@ const SAMPLE = ``
 const API_URL = 'https://6b096ec76a4ecd58b0075efe.mockapi.io/dataQuiz'
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 const ADMIN_SESSION_KEY = 'supportquiz-admin-session'
+const QUIZ_RESULTS_SESSION_KEY = 'supportquiz-results'
 const THEME_STORAGE_KEY = 'supportquiz-theme'
 const SUBJECTS = [
   { id: '1', name: 'Lịch sử' },
@@ -78,11 +79,19 @@ export default function App() {
   const [questions, setQuestions] = useState(() => parseQuiz(SAMPLE))
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const [quizResults, setQuizResults] = useState(() => {
+    const savedResults = sessionStorage.getItem(QUIZ_RESULTS_SESSION_KEY)
+    return savedResults ? JSON.parse(savedResults) : {}
+  })
   const [view, setView] = useState('exams')
 
   useEffect(() => {
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   }, [theme])
+
+  useEffect(() => {
+    sessionStorage.setItem(QUIZ_RESULTS_SESSION_KEY, JSON.stringify(quizResults))
+  }, [quizResults])
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers])
   const lessonsForSubject = quizSubject === '1'
@@ -467,6 +476,7 @@ useEffect(() => {
           ))
           : [savedQuiz, ...current]
       ))
+      if (isEditing) clearQuizResult(editingQuizId)
       setQuestions(parsed)
       setAnswers({})
       setSubmitted(false)
@@ -499,6 +509,7 @@ useEffect(() => {
       setQuizList((current) => current.filter(
         (item) => String(item.id) !== String(quiz.id),
       ))
+      clearQuizResult(String(quiz.id))
       if (String(selectedQuizId) === String(quiz.id)) {
         setSelectedQuizId('')
       }
@@ -528,6 +539,7 @@ useEffect(() => {
     setQuestions(parsed)
     setAnswers({})
     setSubmitted(false)
+    clearQuizResult(String(quiz.id))
     setError('')
     setView('take')
   }
@@ -539,11 +551,27 @@ useEffect(() => {
 
   function submitQuiz() {
     setSubmitted(true)
+    if (selectedQuizId) {
+      setQuizResults((current) => ({
+        ...current,
+        [selectedQuizId]: { score, total: questions.length },
+      }))
+    }
+  }
+
+  function clearQuizResult(quizId) {
+    setQuizResults((current) => {
+      if (!current[quizId]) return current
+      const next = { ...current }
+      delete next[quizId]
+      return next
+    })
   }
 
   function resetQuiz() {
     setAnswers({})
     setSubmitted(false)
+    clearQuizResult(selectedQuizId)
   }
 
   return (
@@ -787,6 +815,7 @@ useEffect(() => {
                     (subject) => subject.id === String(quiz.subject),
                   )?.name || 'Chưa phân loại'
                   const lessonName = formatLesson(quiz.lesson) || 'Chưa nhập bài học'
+                  const result = quizResults[String(quiz.id)]
                   return (
                     <article className="exam-card" key={quiz.id}>
                       <div className="exam-card-top">
@@ -798,8 +827,13 @@ useEffect(() => {
                         <strong>{lessonName}</strong>
                       </div>
                       <h2>{quiz.title || 'Bài thi chưa có tiêu đề'}</h2>
+                      {result && (
+                        <p className="exam-result" aria-label={`Đã hoàn thành, đạt ${result.score} trên ${result.total} điểm`}>
+                          <span aria-hidden="true">✓</span> Hoàn thành · Điểm {result.score}/{result.total}
+                        </p>
+                      )}
                       <div className="exam-actions">
-                        <button className="primary-btn" onClick={() => takeQuiz(quiz)}>Làm bài</button>
+                        <button className="primary-btn" onClick={() => takeQuiz(quiz)}>{result ? 'Làm lại' : 'Làm bài'}</button>
                         {isAdmin && (
                           <>
                             <button className="exam-secondary-btn" onClick={() => startEditingQuiz(quiz)}>Sửa</button>
