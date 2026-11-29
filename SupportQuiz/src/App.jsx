@@ -5,7 +5,7 @@ const SAMPLE = ``
 const API_URL = 'https://6b096ec76a4ecd58b0075efe.mockapi.io/dataQuiz'
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 const ADMIN_SESSION_KEY = 'supportquiz-admin-session'
-const QUIZ_RESULTS_SESSION_KEY = 'supportquiz-results'
+const QUIZ_RESULTS_STORAGE_KEY = 'supportquiz-results'
 const THEME_STORAGE_KEY = 'supportquiz-theme'
 const SUBJECTS = [
   { id: '1', name: 'Lịch sử' },
@@ -80,8 +80,28 @@ export default function App() {
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [quizResults, setQuizResults] = useState(() => {
-    const savedResults = sessionStorage.getItem(QUIZ_RESULTS_SESSION_KEY)
-    return savedResults ? JSON.parse(savedResults) : {}
+    const savedResults = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY)
+    if (savedResults) {
+      try {
+        return JSON.parse(savedResults)
+      } catch {
+        return {}
+      }
+    }
+
+    const oldSessionResults = sessionStorage.getItem(QUIZ_RESULTS_STORAGE_KEY)
+    if (oldSessionResults) {
+      try {
+        const migratedResults = JSON.parse(oldSessionResults)
+        localStorage.setItem(QUIZ_RESULTS_STORAGE_KEY, oldSessionResults)
+        sessionStorage.removeItem(QUIZ_RESULTS_STORAGE_KEY)
+        return migratedResults
+      } catch {
+        sessionStorage.removeItem(QUIZ_RESULTS_STORAGE_KEY)
+      }
+    }
+
+    return {}
   })
   const [view, setView] = useState('exams')
 
@@ -90,7 +110,7 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    sessionStorage.setItem(QUIZ_RESULTS_SESSION_KEY, JSON.stringify(quizResults))
+    localStorage.setItem(QUIZ_RESULTS_STORAGE_KEY, JSON.stringify(quizResults))
   }, [quizResults])
 
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers])
