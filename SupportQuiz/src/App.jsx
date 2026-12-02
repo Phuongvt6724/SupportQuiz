@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const SAMPLE = ``   
 
 const API_URL = 'https://6b096ec76a4ecd58b0075efe.mockapi.io/dataQuiz'
-const ADMIN_PASSWORD = 'phuongdeptrai'
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
 const ADMIN_SESSION_KEY = 'supportquiz-admin-session'
 const QUIZ_RESULTS_STORAGE_KEY = 'supportquiz-results'
 const THEME_STORAGE_KEY = 'supportquiz-theme'
