@@ -503,7 +503,6 @@ useEffect(() => {
           ))
           : [savedQuiz, ...current]
       ))
-      if (isEditing) clearQuizResult(editingQuizId)
       setQuestions(parsed)
       setAnswers({})
       setSubmitted(false)
