@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const SAMPLE = ``   
 
 const API_URL = 'https://6b096ec76a4ecd58b0075efe.mockapi.io/dataQuiz'
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD
+const ADMIN_PASSWORD = 'phuongdeptrai'
 const ADMIN_SESSION_KEY = 'supportquiz-admin-session'
 const QUIZ_RESULTS_STORAGE_KEY = 'supportquiz-results'
 const THEME_STORAGE_KEY = 'supportquiz-theme'
@@ -81,7 +81,7 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false)
   const [quizResults, setQuizResults] = useState(() => {
     const savedResults = localStorage.getItem(QUIZ_RESULTS_STORAGE_KEY)
-    if (savedResults) {
+    if (savedResults) { 
       try {
         return JSON.parse(savedResults)
       } catch {
@@ -345,12 +345,19 @@ function parseQuiz(input) {
       const label = optionMatch[1].toUpperCase()
 
       // Xác định đáp án có chữ in đậm
-      const optionTextStart = line.indexOf(optionMatch[2])
+      const rawLine = segments.map(segment => segment.text).join('').replace(/\u00a0/g, ' ')
+      const optionPrefixLength = rawLine.match(/^\s*[A-D]\s*[.)\]:-]\s*/i)?.[0].length ?? 0
+      let segmentOffset = 0
       const boldText = segments.some(segment => {
-        const segmentStart = line.indexOf(segment.text)
+        const segmentStart = segmentOffset
+        segmentOffset += segment.text.length
+        const answerStart = Math.max(segmentStart, optionPrefixLength)
+        const segmentEnd = segmentStart + segment.text.length
+
         return (
           segment.bold &&
-          segmentStart >= optionTextStart
+          segmentEnd > optionPrefixLength &&
+          rawLine.slice(answerStart, segmentEnd).trim().length > 0
         )
       })
 
