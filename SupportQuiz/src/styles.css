@@ -92,8 +92,9 @@ button { cursor: pointer; }
 .exam-classification strong { background: #f2f4f7; color: #687183; }
 .exam-card h2 { min-height: 48px; margin: 0 0 22px; overflow-wrap: anywhere; font-family: Manrope; font-size: 17px; font-weight: 700; line-height: 1.4; }
 .exam-result { margin: -10px 0 16px; color: #2d825d; font-size: 12px; font-weight: 700; }
+.exam-result-note { margin: -10px 0 16px; color: #8a93a1; font-size: 11px; }
 .exam-result span { margin-right: 4px; }
-.exam-actions { display: flex; align-items: center; gap: 8px; }
+.exam-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .exam-actions .primary-btn { height: 40px; padding: 0 14px; font-size: 12px; }
 .exam-secondary-btn, .exam-delete-btn { height: 40px; border: 1px solid #e8ebf1; border-radius: 10px; padding: 0 12px; background: white; color: #596271; font-size: 12px; font-weight: 700; }
 .exam-delete-btn { color: #b54747; }

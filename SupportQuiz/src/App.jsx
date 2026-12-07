@@ -565,7 +565,24 @@ useEffect(() => {
     setQuestions(parsed)
     setAnswers({})
     setSubmitted(false)
-    clearQuizResult(String(quiz.id))
+    setError('')
+    setView('take')
+  }
+
+  function reviewQuiz(quiz) {
+    const result = quizResults[String(quiz.id)]
+    if (!result?.questions || !result?.answers) {
+      setError('Bài làm này chưa lưu câu trả lời chi tiết nên không thể xem lại.')
+      return
+    }
+
+    setSelectedQuizId(String(quiz.id))
+    setQuizTitle(result.title || quiz.title || '')
+    setQuizSubject(result.subject == null ? String(quiz.subject || '') : result.subject)
+    setQuizLesson(result.lesson || formatLesson(quiz.lesson))
+    setQuestions(result.questions)
+    setAnswers(result.answers)
+    setSubmitted(true)
     setError('')
     setView('take')
   }
@@ -580,7 +597,15 @@ useEffect(() => {
     if (selectedQuizId) {
       setQuizResults((current) => ({
         ...current,
-        [selectedQuizId]: { score, total: questions.length },
+        [selectedQuizId]: {
+          score,
+          total: questions.length,
+          title: quizTitle,
+          subject: quizSubject,
+          lesson: quizLesson,
+          questions,
+          answers,
+        },
       }))
     }
   }
@@ -597,7 +622,6 @@ useEffect(() => {
   function resetQuiz() {
     setAnswers({})
     setSubmitted(false)
-    clearQuizResult(selectedQuizId)
   }
 
   return (
@@ -858,7 +882,13 @@ useEffect(() => {
                           <span aria-hidden="true">✓</span> Hoàn thành · Điểm {result.score}/{result.total}
                         </p>
                       )}
+                      {result && (!result.questions || !result.answers) && (
+                        <p className="exam-result-note">Bài làm trước chưa lưu câu trả lời để xem lại.</p>
+                      )}
                       <div className="exam-actions">
+                        {result?.questions && result?.answers && (
+                          <button className="exam-secondary-btn" onClick={() => reviewQuiz(quiz)}>Xem lại</button>
+                        )}
                         <button className="primary-btn" onClick={() => takeQuiz(quiz)}>{result ? 'Làm lại' : 'Làm bài'}</button>
                         {isAdmin && (
                           <>
@@ -876,7 +906,7 @@ useEffect(() => {
         ) : (
           <section className="quiz-layout">
             <aside className="quiz-sidebar">
-              <p className="eyebrow">BÀI TRẮC NGHIỆM</p>
+              <p className="eyebrow">{submitted ? 'XEM LẠI BÀI ĐÃ NỘP' : 'BÀI TRẮC NGHIỆM'}</p>
               <h1>{quizTitle || 'Kiểm tra kiến thức'}</h1>
 
               {submitted && (
@@ -920,6 +950,7 @@ useEffect(() => {
                             key={option.label}
                             className={`option ${selected ? 'selected' : ''} ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''}`}
                             onClick={() => choose(q.number, option.label)}
+                            disabled={submitted}
                           >
                             <span className="option-label">{option.label}</span>
                             <span className="option-text">{option.text}</span>
